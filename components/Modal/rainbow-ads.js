@@ -3,6 +3,7 @@ import React, { useState } from "react";
 //import { Modal, Button } from "@mantine/core";
 import axios from "axios";
 import { Modal } from "antd";
+import Cookies from "js-cookie";
 
 const UpdateRainbowAds = ({ setReload, reload, ads }) => {
   const [opened, setOpened] = useState(false);
@@ -25,6 +26,7 @@ const UpdateRainbowAds = ({ setReload, reload, ads }) => {
     const response = await axios.patch(
       `  https://paraglive-backend.vercel.app/api/rainbow-ads/6a4dfed965f818834bf4b278`,
       newData,
+      { headers: { authorization: `Bearer ${Cookies.get("token")}` } },
     );
     setOpened(false);
     setReload(!reload);

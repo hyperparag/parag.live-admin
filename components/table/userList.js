@@ -180,6 +180,23 @@ const UserList = ({ setnewUser, datas }) => {
       }
     });
   };
+  const sendTrustpilot = async (id) => {
+    try {
+      await axios.post(
+        `https://paraglive-backend.vercel.app/api/users/${id}/trustpilot`,
+        {},
+        { headers: { authorization: `Bearer ${usersStringfy}` } },
+      );
+      Swal.fire("Sent", "The Trustpilot link was emailed.", "success");
+      setReload(!reload);
+    } catch (error) {
+      Swal.fire(
+        "Not sent",
+        error?.response?.data?.message || "Could not send the email.",
+        "error",
+      );
+    }
+  };
   const onSearch = (value) => setKeyword(value);
 
   const findData = (id) => {
@@ -257,6 +274,23 @@ const UserList = ({ setnewUser, datas }) => {
     },
 
     {
+      title: "Trustpilot",
+      key: "trustpilot",
+      render: (_, { id, trustpilotInvitedAt }) => (
+        <button
+          className='bg-blue-600 text-white px-2 border-0'
+          onClick={() => sendTrustpilot(id)}
+          title={
+            trustpilotInvitedAt
+              ? `Last sent ${String(trustpilotInvitedAt).split("T")[0]}`
+              : "Send the Trustpilot review link by email"
+          }
+        >
+          {trustpilotInvitedAt ? "Send again" : "Send link"}
+        </button>
+      ),
+    },
+    {
       title: "Give Credit",
       key: "operation",
       fixed: "right",
@@ -330,7 +364,9 @@ const UserList = ({ setnewUser, datas }) => {
   const datr = users?.map((a, index) =>
     data.push({
       key: `${a?._id}`,
-      index: `${index + startIndex}`,
+      // Fixed serial number from the server (oldest user = 1).
+      index: `${a?.serial ?? index + startIndex}`,
+      trustpilotInvitedAt: a?.trustpilotInvitedAt,
       firstName: `${a?.firstName?.slice(0, 25)}`,
       lastName: `${a?.lastName?.slice(0, 15)}`,
       fullname: `${a?.firstName + a?.lastName}`,

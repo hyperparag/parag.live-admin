@@ -1,11 +1,24 @@
 import axios from "axios";
 import Cookies from "js-cookie";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import style from "../../styles/moduleCss/postDetailsModal.module.css";
 
 const VerificationDetails = ({ request, reload, setReload }) => {
   const usersStringfy = Cookies.get("token");
+
+  // ID photos are private: ask the server for short-lived links to open them.
+  const [photoUrls, setPhotoUrls] = useState([]);
+  useEffect(() => {
+    if (!request?._id) return;
+    axios
+      .get(
+        `https://paraglive-backend.vercel.app/api/verification/${request._id}/signed`,
+        { headers: { authorization: `Bearer ${usersStringfy}` } },
+      )
+      .then((res) => setPhotoUrls(res.data?.urls || []))
+      .catch(() => setPhotoUrls(request?.images || []));
+  }, [request?._id]);
 
   const localDate = new Date(request?.createdAt);
   const time = localDate?.toLocaleTimeString();
@@ -156,7 +169,7 @@ const VerificationDetails = ({ request, reload, setReload }) => {
             <hr />
             <br />
             <div className={style.imageContainer}>
-              {request?.images?.map((src, index) => (
+              {photoUrls.map((src, index) => (
                 <img className={style.img} key={index} src={src} />
               ))}
             </div>

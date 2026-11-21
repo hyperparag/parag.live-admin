@@ -9,7 +9,7 @@ const AD_TYPES = [
     kind: "Text links",
     where:
       "The bar of three links at the very top of every city / category listing page (above the posts).",
-    fields: "Three links: Shemale Escorts, Meet, Live. Paste a full URL in each box.",
+    fields: "Up to three links under the site header. Give each a short label and a full URL (https://...).",
     size: "No image. Leave a box blank to keep its current link.",
   },
   {
