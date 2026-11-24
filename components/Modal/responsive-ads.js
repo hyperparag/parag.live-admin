@@ -1,6 +1,7 @@
 import { compressImage } from "../../utils/compressImage";
 import React, { useState } from "react";
 import axios from "axios";
+import Cookies from "js-cookie";
 import { FaImage, FaTrash } from "react-icons/fa";
 import { Modal } from "antd";
 
@@ -37,7 +38,11 @@ const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
       // undefined, so a new banner image was silently never saved.
       const result = await fetch(
         "  https://paraglive-backend.vercel.app/api/files2/files",
-        { method: "POST", body: formData },
+        {
+          method: "POST",
+          body: formData,
+          headers: { authorization: `Bearer ${Cookies.get("token")}` },
+        },
       ).then((res) => res.json());
       data.image = Array.isArray(result) ? result[0] : (result.urls || [])[0];
     }

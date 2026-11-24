@@ -380,7 +380,11 @@ const SideLinks = () => {
       // route, and it also gives us the fileId for cleanup on delete.
       const uploadRes = await fetch(
         "  https://paraglive-backend.vercel.app/api/files2/files",
-        { method: "POST", body: formData },
+        {
+          method: "POST",
+          body: formData,
+          headers: { authorization: `Bearer ${usersStringfy}` },
+        },
       );
       if (!uploadRes.ok) throw new Error("image upload failed");
       const result = await uploadRes.json();
@@ -482,7 +486,11 @@ const SideLinks = () => {
       try {
         const uploadRes = await fetch(
           "  https://paraglive-backend.vercel.app/api/files2/files",
-          { method: "POST", body: formData },
+          {
+            method: "POST",
+            body: formData,
+            headers: { authorization: `Bearer ${usersStringfy}` },
+          },
         );
         if (!uploadRes.ok) throw new Error("image upload failed");
         const result = await uploadRes.json();

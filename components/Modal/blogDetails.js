@@ -154,6 +154,7 @@ const BlogDetails = ({ blog, setReload, reload, blogLoading }) => {
           {
             method: "POST",
             body: formData,
+            headers: { authorization: `Bearer ${token}` },
           },
         );
 

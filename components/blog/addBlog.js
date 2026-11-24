@@ -157,9 +157,14 @@ const AddBlog = () => {
           "images",
           (await compressImage(fileList[0].originFileObj)).file,
         );
+        // The upload route needs a login token (it answered 401 without one).
         const res = await fetch(
           "  https://paraglive-backend.vercel.app/api/files2/files",
-          { method: "POST", body: formData },
+          {
+            method: "POST",
+            body: formData,
+            headers: { authorization: `Bearer ${Cookies.get("token")}` },
+          },
         );
         if (!res.ok) throw new Error("upload failed");
         const result = await res.json();
@@ -270,7 +275,11 @@ const AddBlog = () => {
     try {
       const res = await fetch(
         "  https://paraglive-backend.vercel.app/api/files2/files",
-        { method: "POST", body: formData },
+        {
+          method: "POST",
+          body: formData,
+          headers: { authorization: `Bearer ${Cookies.get("token")}` },
+        },
       );
       if (!res.ok) throw new Error("upload failed");
       const result = await res.json();

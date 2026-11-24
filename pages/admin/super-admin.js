@@ -5,6 +5,7 @@ import {
   TransactionOutlined,
   DashboardOutlined,
   LinkOutlined,
+  CloudOutlined,
   Wri,
 } from "@ant-design/icons";
 import Head from "next/head";
@@ -49,6 +50,7 @@ import RainbowAds from "../../components/rainbow-ads";
 import ResponsiveAds from "../../components/responsive-ads";
 import Deposit from "../../components/deposit/Deposit";
 import AdsGuide from "../../components/ads/adsGuide";
+import StorageUsage from "../../components/storage/storageUsage";
 
 const { Header, Sider, Content } = Layout;
 
@@ -303,6 +305,19 @@ const SuperAdmin = () => {
     );
   }
 
+  if (state.tab == "storage") {
+    content = (
+      <div>
+        <h1 className='text-xl sm:text-2xl font-bold m-2 sm:m-5 text-black'>
+          Storage
+        </h1>
+        <div className='m-1 sm:m-5'>
+          <StorageUsage />
+        </div>
+      </div>
+    );
+  }
+
   if (state.tab == "transaction") {
     content = (
       <div>
@@ -387,6 +402,7 @@ const SuperAdmin = () => {
       <TransactionOutlined className='icons' />,
       "transaction",
     ),
+    getItem("Storage", <CloudOutlined className='icons' />, "storage"),
   ];
 
   return (
