@@ -237,6 +237,12 @@ textarea {
 .modal-box h3 {
   color: inherit;
 }
+/* The rule above also reached the round close button, which is a <label>:
+   its ✕ turned dark on the dark button and it looked like a black dot. */
+.modal-box label.btn-circle {
+  color: #fff;
+  font-size: 16px;
+}
 .badge-success {
   background-color: #15803d !important;
   border-color: #15803d !important;
