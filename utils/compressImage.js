@@ -82,9 +82,10 @@ function renameToJpg(name) {
 /**
  * Compress one File down to options.maxBytes or as close as the limits allow.
  *
- * Returns the original File untouched when it is already small enough, or when
- * the browser cannot decode it (iPhone HEIC is the common case) -- callers get a
- * `skipped` reason they can surface rather than silently losing the photo.
+ * Returns the original File untouched when it is already small enough, when it
+ * is a GIF (re-encoding would drop its animation), or when the browser cannot
+ * decode it (iPhone HEIC is the common case) -- callers get a `skipped` reason
+ * they can surface rather than silently losing the photo.
  *
  * @returns {Promise<{file: File, originalSize: number, size: number, compressed: boolean, skipped?: string, width?: number, height?: number}>}
  */
@@ -102,6 +103,18 @@ export async function compressImage(file, options = {}) {
       size: file.size,
       compressed: false,
       skipped: "not-an-image",
+    };
+  }
+
+  // A canvas only keeps the first frame of a GIF and saves it as a JPEG, so an
+  // animated ad banner became a still image. GIFs are uploaded unchanged.
+  if (String(file.type).toLowerCase() === "image/gif") {
+    return {
+      file,
+      originalSize: file.size,
+      size: file.size,
+      compressed: false,
+      skipped: "gif",
     };
   }
 

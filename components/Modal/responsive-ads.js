@@ -5,15 +5,30 @@ import Cookies from "js-cookie";
 import { FaImage, FaTrash } from "react-icons/fa";
 import { Modal } from "antd";
 
+// The server refuses bigger files (Backend routes/files2.js). GIFs are uploaded
+// as they are, not compressed, so a large one has to be caught here.
+const MAX_UPLOAD_MB = 5;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+
 const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
   const [opened, setOpened] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
+    // Let the same file be picked again after an error.
+    event.target.value = "";
     if (!file) return;
+    setError("");
+    if (file.type === "image/gif" && file.size > MAX_UPLOAD_BYTES) {
+      setError(
+        `This GIF is ${(file.size / (1024 * 1024)).toFixed(1)} MB. A GIF can be at most ${MAX_UPLOAD_MB} MB.`,
+      );
+      return;
+    }
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   };
@@ -21,40 +36,58 @@ const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
   const removeImage = () => {
     setSelectedFile(null);
     setPreviewUrl(null);
+    setError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     setLoading(true);
 
     const link = e.target.link.value;
     const data = { link, image: "" };
 
-    if (selectedFile) {
-      const formData = new FormData();
-      formData.append("images", (await compressImage(selectedFile)).file);
-
-      // The upload API answers { urls, files }; reading result[0] gave
-      // undefined, so a new banner image was silently never saved.
-      const result = await fetch(
-        "  https://paraglive-backend.vercel.app/api/files2/files",
-        {
-          method: "POST",
-          body: formData,
-          headers: { authorization: `Bearer ${Cookies.get("token")}` },
-        },
-      ).then((res) => res.json());
-      data.image = Array.isArray(result) ? result[0] : (result.urls || [])[0];
-    }
-
-    const newData = {};
-    for (let key in data) {
-      if (data[key] !== "") {
-        newData[key] = data[key];
-      }
-    }
-
     try {
+      if (selectedFile) {
+        const formData = new FormData();
+        formData.append("images", (await compressImage(selectedFile)).file);
+
+        // The upload API answers { urls, files }; reading result[0] gave
+        // undefined, so a new banner image was silently never saved.
+        const res = await fetch(
+          "  https://paraglive-backend.vercel.app/api/files2/files",
+          {
+            method: "POST",
+            body: formData,
+            headers: { authorization: `Bearer ${Cookies.get("token")}` },
+          },
+        );
+        const result = await res.json().catch(() => ({}));
+        const imageUrl = Array.isArray(result)
+          ? result[0]
+          : (result.urls || [])[0];
+
+        // A failed upload used to close the modal as if it had worked.
+        if (!res.ok || !imageUrl) {
+          setError(
+            result.error ||
+              (res.status === 413
+                ? // Vercel's own limit (4.5 MB), which answers before the server.
+                  "This file is too large for the server. Please use one under 4.5 MB."
+                : "The image could not be uploaded. Please try again."),
+          );
+          return;
+        }
+        data.image = imageUrl;
+      }
+
+      const newData = {};
+      for (let key in data) {
+        if (data[key] !== "") {
+          newData[key] = data[key];
+        }
+      }
+
       await axios.patch(
         `  https://paraglive-backend.vercel.app/api/responsive-ads/6a4dff1365f818834bf4b27b`,
         newData,
@@ -63,6 +96,7 @@ const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
       setReload(!reload);
     } catch (error) {
       console.log(error);
+      setError("The ad could not be saved. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -72,6 +106,7 @@ const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
     setOpened(false);
     setSelectedFile(null);
     setPreviewUrl(null);
+    setError("");
   };
 
   const displayImage = previewUrl || ads?.image;
@@ -131,6 +166,8 @@ const UpdateResponsiveAds = ({ setReload, reload, ads }) => {
               className='w-full box-border bg-gray-100 border border-gray-300 rounded px-3 py-2 text-green-700 focus:outline-none focus:ring-2 focus:ring-pink-600'
             />
           </label>
+
+          {error && <p className='text-red-600 text-sm'>{error}</p>}
 
           <button
             type='submit'
